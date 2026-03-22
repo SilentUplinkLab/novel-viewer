@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>小説リーダー (Novel Viewer)</title>
+
+    <!-- PWA Manifest & Icons -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <meta name="theme-color" content="#4a6fa5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
+        rel="stylesheet" />
+
+    <!-- Marked.js (Markdown Parser) -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- App Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="theme-light font-mincho dir-horizontal">
+
+    <!-- Navbar / App Bar -->
+    <header id="navbar" class="glass-effect">
+        <button id="menu-btn" class="icon-btn" aria-label="メニュー"><span
+                class="material-symbols-outlined">menu</span></button>
+        <h1 id="book-title">小説を開く...</h1>
+        <button id="open-file-btn" class="icon-btn primary-btn" aria-label="ファイルを開く">
+            <span class="material-symbols-outlined">folder_open</span>
+        </button>
+        <!-- 隠しファイル入力 (複数選択可能にすることで前後話の移動を実現) -->
+        <input type="file" id="file-input" accept=".md,.txt" multiple style="display: none;">
+    </header>
+
+    <!-- Sidebar (Menu & Settings) -->
+    <div id="sidebar-overlay" class="overlay"></div>
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <h2>メニュー</h2>
+            <button id="close-sidebar-btn" class="icon-btn"><span
+                    class="material-symbols-outlined">close</span></button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="toc">目次</button>
+            <button class="tab-btn" data-tab="settings">設定</button>
+        </div>
+
+        <div class="tab-content active" id="tab-toc">
+            <div class="empty-state" id="toc-empty">目次がありません</div>
+            <ul id="toc-list" class="toc-list"></ul>
+        </div>
+
+        <div class="tab-content" id="tab-settings">
+            <!-- Theme -->
+            <div class="setting-group">
+                <h3>テーマ</h3>
+                <div class="btn-group">
+                    <button class="setting-btn" data-setting="theme" data-value="light">ライト</button>
+                    <button class="setting-btn" data-setting="theme" data-value="dark">ダーク</button>
+                    <button class="setting-btn" data-setting="theme" data-value="sepia">セピア</button>
+                </div>
+            </div>
+
+            <!-- Direction -->
+            <div class="setting-group">
+                <h3>文字の向き</h3>
+                <div class="btn-group">
+                    <button class="setting-btn" data-setting="dir" data-value="horizontal">横書き</button>
+                    <button class="setting-btn" data-setting="dir" data-value="vertical">縦書き</button>
+                </div>
+            </div>
+
+            <!-- Font Family -->
+            <div class="setting-group">
+                <h3>フォント</h3>
+                <div class="btn-group">
+                    <button class="setting-btn" data-setting="font" data-value="mincho">明朝</button>
+                    <button class="setting-btn" data-setting="font" data-value="gothic">ゴシック</button>
+                    <button class="setting-btn" data-setting="font" data-value="maru">丸ゴシック</button>
+                </div>
+            </div>
+
+            <!-- Font Size -->
+            <div class="setting-group slider-group">
+                <div class="slider-header">
+                    <h3>文字サイズ</h3>
+                    <span id="font-size-val">100%</span>
+                </div>
+                <input type="range" id="font-size-slider" min="80" max="250" value="100" step="10">
+            </div>
+
+            <!-- Line Height -->
+            <div class="setting-group slider-group">
+                <div class="slider-header">
+                    <h3>行間</h3>
+                    <span id="line-height-val">1.8</span>
+                </div>
+                <input type="range" id="line-height-slider" min="1.4" max="3.0" value="1.8" step="0.1">
+            </div>
+
+            <div class="setting-group">
+                <button id="reset-settings-btn" class="action-btn">設定をリセット</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main id="main-container">
+        <!-- 初期表示 / ガイド -->
+        <div id="welcome-screen">
+            <span class="material-symbols-outlined hero-icon">library_books</span>
+            <h2>小説リーダーへようこそ</h2>
+            <p>MDファイル（Markdown）を読み込んで、美しいUIで小説を楽しみましょう。</p>
+            <p class="sub-text">※右上のアイコン、または下のボタンから<b>Google Drive</b>などのファイルを選択できます。<br>
+                「全話一括表示」を楽しむには、複数ファイル（またはフォルダ内の全ファイル）を一度に選択してください。
+            </p>
+            <button id="welcome-open-btn" class="action-btn primary">ファイル（複数可）を開く</button>
+        </div>
+
+        <!-- 読み込まれた小説の表示領域 -->
+        <div id="reader-wrapper" class="hidden">
+            <!-- Top Navigation -->
+            <div class="chap-nav top-nav glass-effect">
+                <button class="action-btn prev-chap-btn"><span
+                        class="material-symbols-outlined">chevron_left</span>前の話</button>
+                <button class="action-btn next-chap-btn">次の話<span
+                        class="material-symbols-outlined">chevron_right</span></button>
+            </div>
+
+            <article id="reader-content" class="reader-content">
+                <!-- Markdown content will be injected here -->
+            </article>
+
+            <!-- Bottom Navigation -->
+            <div class="chap-nav bottom-nav glass-effect">
+                <button class="action-btn prev-chap-btn"><span
+                        class="material-symbols-outlined">chevron_left</span>前の話</button>
+                <button class="action-btn next-chap-btn">次の話<span
+                        class="material-symbols-outlined">chevron_right</span></button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Floating Action Button (for mobile reading mode) -->
+    <button id="fab-menu" class="fab glass-effect hidden">
+        <span class="material-symbols-outlined">menu_open</span>
+    </button>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="app.js"></script>
+    <script>
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').then(reg => {
+                    console.log('SW registered:', reg.scope);
+                }).catch(err => console.log('SW req failed:', err));
+            });
+        }
+    </script>
+</body>
+
+</html>

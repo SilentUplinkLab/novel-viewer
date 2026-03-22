@@ -1,0 +1,590 @@
+/* =========================================================================
+   CSS Variables & Design Tokens
+   ========================================================================= */
+:root {
+    /* Base Typography */
+    --font-mincho: 'Noto Serif JP', serif;
+    --font-gothic: 'Noto Sans JP', sans-serif;
+    --font-maru: 'Zen Maru Gothic', sans-serif;
+
+    /* Configurable Reading Specs (updated via JS) */
+    --reading-font-size: 16px;
+    --reading-line-height: 1.8;
+
+    /* Smooth transitions */
+    --transition-fast: 0.2s ease;
+    --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Safe areas for mobile */
+    --safe-area-inset-top: env(safe-area-inset-top, 0px);
+    --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ---------------- Themes ---------------- */
+body.theme-light {
+    --bg-color: #fdfdfd;
+    --text-color: #2c2c2c;
+    --text-muted: #666666;
+    --accent-color: #4a6fa5;
+    --accent-hover: #355382;
+    --surface-color: rgba(255, 255, 255, 0.9);
+    --border-color: rgba(0, 0, 0, 0.1);
+    --glass-bg: rgba(255, 255, 255, 0.85);
+    --selection-bg: rgba(74, 111, 165, 0.2);
+}
+
+body.theme-dark {
+    --bg-color: #1a1a1b;
+    --text-color: #e4e4e4;
+    --text-muted: #9e9e9e;
+    --accent-color: #64b5f6;
+    --accent-hover: #90caf9;
+    --surface-color: rgba(30, 30, 30, 0.9);
+    --border-color: rgba(255, 255, 255, 0.1);
+    --glass-bg: rgba(25, 25, 25, 0.85);
+    --selection-bg: rgba(100, 181, 246, 0.3);
+}
+
+body.theme-sepia {
+    --bg-color: #f4ecd8;
+    --text-color: #433422;
+    --text-muted: #7b6a58;
+    --accent-color: #8b5a2b;
+    --accent-hover: #6b4423;
+    --surface-color: rgba(244, 236, 216, 0.9);
+    --border-color: rgba(139, 90, 43, 0.2);
+    --glass-bg: rgba(244, 236, 216, 0.85);
+    --selection-bg: rgba(139, 90, 43, 0.2);
+}
+
+/* =========================================================================
+   Global Reset & Base
+   ========================================================================= */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: var(--font-gothic);
+    /* UI uses Gothic by default */
+    transition: background-color var(--transition-normal), color var(--transition-normal);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+    background: var(--selection-bg);
+}
+
+/* Glassmorphism Util */
+.glass-effect {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* =========================================================================
+   Layout & Navbar
+   ========================================================================= */
+#navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(60px + var(--safe-area-inset-top));
+    padding-top: var(--safe-area-inset-top);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 1rem;
+    z-index: 100;
+    transition: transform var(--transition-normal);
+}
+
+/* Auto-hide navbar class via JS */
+#navbar.nav-hidden {
+    transform: translateY(-100%);
+}
+
+#book-title {
+    font-size: 1.1rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+    flex-grow: 1;
+    margin: 0 1rem;
+    font-family: var(--font-gothic);
+}
+
+/* Buttons */
+.icon-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-color);
+    cursor: pointer;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background var(--transition-fast);
+}
+
+.icon-btn:hover {
+    background: var(--border-color);
+}
+
+.icon-btn.primary-btn {
+    color: var(--accent-color);
+}
+
+.action-btn {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    font-family: inherit;
+}
+
+.action-btn.primary {
+    background: var(--accent-color);
+    color: #fff;
+    border: none;
+}
+
+.action-btn.primary:hover {
+    background: var(--accent-hover);
+}
+
+/* =========================================================================
+   Main Content Area
+   ========================================================================= */
+#main-container {
+    padding-top: calc(80px + var(--safe-area-inset-top));
+    min-height: 100vh;
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    transition: padding var(--transition-normal);
+}
+
+#welcome-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    height: 60vh;
+    padding: 2rem;
+}
+
+.hero-icon {
+    font-size: 4rem;
+    color: var(--accent-color);
+    margin-bottom: 1rem;
+    opacity: 0.8;
+}
+
+#welcome-screen h2 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+#welcome-screen p {
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    line-height: 1.6;
+}
+
+.sub-text {
+    font-size: 0.9rem;
+    margin-bottom: 2rem !important;
+}
+
+/* ---------------- Reader Styles ---------------- */
+.reader-content {
+    font-size: var(--reading-font-size);
+    line-height: var(--reading-line-height);
+    padding: 2rem;
+    padding-bottom: 10vh;
+    transition: all var(--transition-fast);
+}
+
+/* Fonts */
+body.font-mincho .reader-content {
+    font-family: var(--font-mincho);
+}
+
+body.font-gothic .reader-content {
+    font-family: var(--font-gothic);
+}
+
+body.font-maru .reader-content {
+    font-family: var(--font-maru);
+}
+
+/* Writing Direction */
+body.dir-horizontal .reader-content {
+    writing-mode: horizontal-tb;
+    text-align: left;
+}
+
+body.dir-vertical {
+    /* Main container needs different layout for vertical */
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+body.dir-vertical #main-container {
+    max-width: none;
+    height: 100vh;
+    padding-top: 50px;
+    /* Space for navbar */
+    display: flex;
+    align-items: center;
+}
+
+body.dir-vertical .reader-content {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    height: 85vh;
+    /* Limit height constraints */
+    padding: 2rem;
+    margin: 0 auto;
+    /* Reverse padding for vertical scrolling */
+    padding-left: 10vw;
+}
+
+/* Markdown Elements Styling */
+.reader-content h1,
+.reader-content h2,
+.reader-content h3 {
+    font-weight: 700;
+    margin-top: 2em;
+    margin-bottom: 1em;
+    color: var(--accent-color);
+}
+
+.reader-content h1 {
+    font-size: 1.8em;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 0.3em;
+}
+
+.reader-content h2 {
+    font-size: 1.5em;
+}
+
+.reader-content p {
+    margin-bottom: 1em;
+    text-align: justify;
+}
+
+.reader-content hr {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 3em 0;
+}
+
+ruby {
+    ruby-align: center;
+}
+
+rt {
+    font-size: 0.6em;
+    color: var(--text-muted);
+}
+
+/* Chapter Navigation */
+.chap-nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    margin: 1rem 0;
+    border-radius: 12px;
+}
+
+.chap-nav .action-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    font-size: 0.95rem;
+}
+
+.chap-nav .action-btn span {
+    font-size: 1.2rem;
+}
+
+.chap-nav .action-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.top-nav {
+    margin-top: 2rem;
+    margin-bottom: 0;
+}
+
+.bottom-nav {
+    margin-top: 0;
+    margin-bottom: 2rem;
+}
+
+/* =========================================================================
+   Sidebar & Settings
+   ========================================================================= */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 200;
+    transition: opacity var(--transition-normal);
+}
+
+.overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    right: -300px;
+    width: 300px;
+    height: 100vh;
+    background: var(--surface-color);
+    box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+    z-index: 201;
+    transition: right var(--transition-normal);
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar.active {
+    right: 0;
+}
+
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h2 {
+    font-size: 1.2rem;
+    font-weight: 500;
+}
+
+.tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 1rem 0;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted);
+    font-weight: bold;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.tab-btn.active {
+    color: var(--accent-color);
+    border-bottom-color: var(--accent-color);
+}
+
+.tab-content {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* Settings Menu Styles */
+.setting-group {
+    margin-bottom: 1.5rem;
+}
+
+.setting-group h3 {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+}
+
+.btn-group {
+    display: flex;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.setting-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-right: 1px solid var(--border-color);
+    padding: 0.6rem 0;
+    color: var(--text-color);
+    cursor: pointer;
+    transition: background var(--transition-fast);
+}
+
+.setting-btn:last-child {
+    border-right: none;
+}
+
+.setting-btn.active {
+    background: var(--accent-color);
+    color: #fff;
+    font-weight: bold;
+}
+
+.slider-group input[type="range"] {
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+.slider-header {
+    display: flex;
+    justify-content: space-between;
+}
+
+/* TOC Styles */
+.empty-state {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 2rem 0;
+}
+
+.toc-list {
+    list-style: none;
+}
+
+.toc-list li {
+    margin-bottom: 0.5rem;
+}
+
+.toc-list a {
+    color: var(--text-color);
+    text-decoration: none;
+    display: block;
+    padding: 0.5rem;
+    border-radius: 4px;
+    transition: background var(--transition-fast);
+}
+
+.toc-list a:hover {
+    background: var(--border-color);
+    color: var(--accent-color);
+}
+
+.toc-h1 {
+    font-weight: bold;
+}
+
+.toc-h2 {
+    padding-left: 1rem !important;
+    font-size: 0.9em;
+}
+
+.toc-h3 {
+    padding-left: 2rem !important;
+    font-size: 0.85em;
+    color: var(--text-muted);
+}
+
+/* =========================================================================
+   Components (FAB & Toast)
+   ========================================================================= */
+.fab {
+    position: fixed;
+    bottom: calc(20px + var(--safe-area-inset-bottom));
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    z-index: 99;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    transition: transform var(--transition-fast);
+}
+
+.fab:active {
+    transform: scale(0.95);
+}
+
+.toast {
+    position: fixed;
+    bottom: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent-color);
+    color: #fff;
+    padding: 0.8rem 1.5rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transition: bottom var(--transition-normal);
+    z-index: 1000;
+}
+
+.toast.show {
+    bottom: calc(20px + var(--safe-area-inset-bottom));
+}
+
+/* =========================================================================
+   Responsive Tweaks
+   ========================================================================= */
+@media (max-width: 600px) {
+    .sidebar {
+        width: 85vw;
+        max-width: 320px;
+    }
+
+    .reader-content {
+        padding: 1rem;
+    }
+
+    body.dir-vertical .reader-content {
+        padding: 1rem;
+        padding-left: 5vw;
+        height: 90vh;
+    }
+}

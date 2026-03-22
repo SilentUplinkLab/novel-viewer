@@ -1,0 +1,16 @@
+{
+    "name": "小説リーダー",
+    "short_name": "小説リーダー",
+    "start_url": "index.html",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#4a6fa5",
+    "description": "Markdown形式の小説を快適に読めるオフライン対応リーダー",
+    "icons": [
+        {
+            "src": "icon.png",
+            "sizes": "1024x1024",
+            "type": "image/png"
+        }
+    ]
+}
